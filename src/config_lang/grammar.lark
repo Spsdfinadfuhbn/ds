@@ -1,0 +1,55 @@
+// Грамматика учебного конфигурационного языка (вариант 21).
+// Файл = объявления констант + одно корневое значение.
+
+start: const_decl* value
+
+const_decl: _CONST NAME _EQ value _SEMI
+
+?value: NUMBER -> number
+      | STRING -> string
+      | array
+      | dict
+      | expr
+
+array: _ARRAY _LPAR (value (_COMMA value)*)? _RPAR
+
+dict: _BEGIN entry* _END
+
+entry: NAME _ASSIGN value _SEMI
+
+// Константное выражение в постфиксной форме: ?{имя 1 +}
+expr: _QBRACE expr_item* _RBRACE
+
+expr_item: NUMBER -> item_number
+         | STRING -> item_string
+         | NAME   -> item_name
+         | PLUS   -> item_plus
+
+// Ключевые слова и знаки (имена с "_" не попадают в дерево)
+_CONST: "const"
+_BEGIN: "begin"
+_END: "end"
+_ARRAY: "array"
+_ASSIGN: ":="
+_EQ: "="
+_SEMI: ";"
+_COMMA: ","
+_LPAR: "("
+_RPAR: ")"
+_QBRACE: "?{"
+_RBRACE: "}"
+PLUS: "+"
+
+// Лексемы со значением
+NAME: /[_a-z]+/
+NUMBER: /-?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?/
+STRING: /'[^']*'/
+
+// Комментарии и пробелы игнорируются
+COMMENT: /\*>[^\n]*/
+MULTILINE_COMMENT: /#=[\s\S]*?=#/
+
+%import common.WS
+%ignore WS
+%ignore COMMENT
+%ignore MULTILINE_COMMENT
